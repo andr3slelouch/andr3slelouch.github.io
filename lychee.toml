@@ -2,6 +2,8 @@
 
 # Check fragments like #research against the page's ids.
 include_fragments = "full"
+# Resolve /blog/ and /#section links to index.html, like GitHub Pages does.
+index_files = ["index.html"]
 max_retries = 3
 timeout = 20
 accept = ["200..=299", "429"]
@@ -22,3 +24,6 @@ exclude = [
   # TODO: remove this line once resume.pdf is committed at the repo root.
   'resume\.pdf$',
 ]
+
+# The blog post template has placeholder links (TODO-slug, photo.jpg) by design.
+exclude_path = ['blog/TEMPLATE\.html$']

@@ -23,7 +23,7 @@ jobs:
       - name: html-validate
         run: npx --yes html-validate@9 "**/*.html"
       - name: JSON-LD parses
-        run: python3 scripts/check_jsonld.py index.html
+        run: python3 scripts/check_jsonld.py index.html blog/*/index.html
 
   links:
     name: Check links
@@ -37,9 +37,9 @@ jobs:
             --config lychee.toml
             --root-dir ${{ github.workspace }}
             --no-progress
-            './**/*.html' README.md
+            './**/*.html' README.md photos/README.md
           fail: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: DOIs resolve (doi.org handle API)
-        run: python3 scripts/check_dois.py index.html
+        run: python3 scripts/check_dois.py index.html blog/*/index.html
