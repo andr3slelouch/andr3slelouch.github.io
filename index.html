@@ -254,6 +254,11 @@ table.cm td.diag input{background:var(--paramo-soft);border-color:var(--paramo)}
 footer{padding:64px 0 80px;border-top:1px solid var(--line)}
 footer h2{font-size:clamp(30px,4vw,44px);letter-spacing:-.03em;margin:0 0 14px;line-height:1.05}
 footer .contact{display:flex;gap:28px;flex-wrap:wrap;font-size:17px}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.field-label{font-weight:600;font-size:15px}
+.btn.btn-s{padding:8px 14px;font-size:15px}
+.muted{color:var(--muted)}
+footer .sec-intro.contact-intro{margin-bottom:24px}
 footer small{display:block;margin-top:40px;color:var(--muted);font-size:13.5px}
 </style>
 </head>
@@ -286,17 +291,17 @@ footer small{display:block;margin-top:40px;color:var(--muted);font-size:13.5px}
       <h2 id="router-title">How PolyFuseQL routes a query</h2>
       <p class="hint">Pick a query or write your own. Simple single-store queries go straight to the native database; cross-store or analytical queries go to Apache Spark.</p>
       <div class="presets" role="group" aria-label="Example queries">
-        <button class="chip" data-q="SELECT name, email FROM postgres.customers WHERE id = 42;">Lookup by id</button>
-        <button class="chip" data-q="SELECT value FROM redis.sessions WHERE key = 'user:42';">Cache read</button>
-        <button class="chip" data-q="SELECT c.country, COUNT(*) AS orders
+        <button type="button" class="chip" data-q="SELECT name, email FROM postgres.customers WHERE id = 42;">Lookup by id</button>
+        <button type="button" class="chip" data-q="SELECT value FROM redis.sessions WHERE key = 'user:42';">Cache read</button>
+        <button type="button" class="chip" data-q="SELECT c.country, COUNT(*) AS orders
 FROM postgres.customers c
 JOIN mongodb.orders o ON o.customer_id = c.id
 GROUP BY c.country;">Cross-store join</button>
-        <button class="chip" data-q="SELECT p.name, COUNT(f.friend) AS friends
+        <button type="button" class="chip" data-q="SELECT p.name, COUNT(f.friend) AS friends
 FROM neo4j.people p JOIN cassandra.events e ON e.person = p.id
 GROUP BY p.name ORDER BY friends DESC;">Graph + events</button>
       </div>
-      <label for="sql" class="visually-hidden" style="position:absolute;left:-9999px">SQL query</label>
+      <label for="sql" class="visually-hidden">SQL query</label>
       <textarea id="sql" class="sql" spellcheck="false"></textarea>
       <svg class="plan" viewBox="0 0 520 230" role="img" aria-label="Diagram of the query being routed">
         <g class="hub"><rect x="190" y="8" width="140" height="40" rx="8"/><text x="260" y="33" text-anchor="middle" font-size="14" font-weight="600">PolyFuseQL</text></g>
@@ -330,15 +335,15 @@ GROUP BY p.name ORDER BY friends DESC;">Graph + events</button>
         <h3>Polyglot Persistence in Heterogeneous NoSQL Database Systems with Python</h3>
         <p class="venue">Book chapter, Springer. With Diana Martinez-Mosquera, Rosa Navarrete and Lorena Recalde.</p>
         <p class="sum">How to combine several NoSQL stores in one Python application, each used for what it does best. The demo below asks what kind of data you have and shows which store fits and why.</p>
-        <div class="links"><a href="https://doi.org/10.1007/978-3-031-98287-3_28">Read the chapter</a><button class="toggle" aria-expanded="false" aria-controls="d-poly">Try the store picker</button></div>
+        <div class="links"><a href="https://doi.org/10.1007/978-3-031-98287-3_28">Read the chapter</a><button type="button" class="toggle" aria-expanded="false" aria-controls="d-poly">Try the store picker</button></div>
         <div class="demo" id="d-poly" hidden>
           <div class="picker">
             <div class="opts" role="group" aria-label="Workload">
-              <button class="opt" data-k="session">User sessions and rate limits</button>
-              <button class="opt" data-k="graph">Who knows whom, recommendations</button>
-              <button class="opt" data-k="doc">Product catalog with varying fields</button>
-              <button class="opt" data-k="ts">High-volume event or sensor writes</button>
-              <button class="opt" data-k="tx">Payments and orders</button>
+              <button type="button" class="opt" data-k="session">User sessions and rate limits</button>
+              <button type="button" class="opt" data-k="graph">Who knows whom, recommendations</button>
+              <button type="button" class="opt" data-k="doc">Product catalog with varying fields</button>
+              <button type="button" class="opt" data-k="ts">High-volume event or sensor writes</button>
+              <button type="button" class="opt" data-k="tx">Payments and orders</button>
             </div>
             <div class="answer" id="poly-answer" aria-live="polite"><p>Choose a workload to see the store that fits it.</p></div>
           </div>
@@ -353,7 +358,7 @@ GROUP BY p.name ORDER BY friends DESC;">Graph + events</button>
         <h3>Integrating OLAP with NoSQL Databases in Big Data Environments: Systematic Mapping</h3>
         <p class="venue"><em>Big Data and Cognitive Computing</em>, MDPI. With Diana Martinez-Mosquera, Rosa Navarrete, Sergio Luján-Mora and Lorena Recalde.</p>
         <p class="sum">A systematic mapping of how analytical (OLAP) workloads are built on NoSQL stores: which database types are used, how cubes are modeled, and whether processing is batch or real time.</p>
-        <div class="links"><a href="https://doi.org/10.3390/bdcc8060064">Read the paper (DOI 10.3390/bdcc8060064)</a><button class="toggle" aria-expanded="false" aria-controls="d-olap">See how 1,646 studies became 25</button></div>
+        <div class="links"><a href="https://doi.org/10.3390/bdcc8060064">Read the paper (DOI 10.3390/bdcc8060064)</a><button type="button" class="toggle" aria-expanded="false" aria-controls="d-olap">See how 1,646 studies became 25</button></div>
         <div class="demo" id="d-olap" hidden>
           <div class="funnel">
             <div class="fbar"><span class="lab">Studies identified</span><span class="track"><span class="fill" data-w="100"></span></span><b>1,646</b></div>
@@ -373,11 +378,11 @@ GROUP BY p.name ORDER BY friends DESC;">Graph + events</button>
         <h3>Literature Reviews with AI: Leveraging Research Rabbit and BERT-Based Models for Efficient Retrieval and Topic Clustering</h3>
         <p class="venue">Book chapter, Springer. With Carlos Antonio Ayala-Tipan, Gabriela Suntaxi and Lorena Recalde.</p>
         <p class="sum">Uses Research Rabbit to expand the set of candidate papers and BERT-based models to group them by topic, so reviewers read clusters instead of a flat list.</p>
-        <div class="links"><a href="https://doi.org/10.1007/978-3-031-98290-3_28">Read the chapter</a><button class="toggle" aria-expanded="false" aria-controls="d-clu">Cluster some titles</button></div>
+        <div class="links"><a href="https://doi.org/10.1007/978-3-031-98290-3_28">Read the chapter</a><button type="button" class="toggle" aria-expanded="false" aria-controls="d-clu">Cluster some titles</button></div>
         <div class="demo" id="d-clu" hidden>
           <div class="clu-grid">
             <div>
-              <label for="titles" style="font-weight:600;font-size:15px">Paper titles, one per line</label>
+              <label for="titles" class="field-label">Paper titles, one per line</label>
               <textarea id="titles" spellcheck="false">OLAP cube materialization on NoSQL document stores
 Graph databases for fraud detection in payment networks
 Real-time streaming analytics with Spark and Kafka
@@ -390,7 +395,7 @@ Graph query optimization for recommendation networks
 Large language models for systematic review screening
 MongoDB aggregation for OLAP data cubes
 Streaming ETL latency in real-time dashboards</textarea>
-              <div class="row"><label for="k">Groups: <b id="kval">4</b></label><input id="k" type="range" min="2" max="5" value="4"><button class="btn" id="run-clu" style="padding:8px 14px;font-size:15px">Group titles</button></div>
+              <div class="row"><label for="k">Groups: <b id="kval">4</b></label><input id="k" type="range" min="2" max="5" value="4"><button type="button" class="btn btn-s" id="run-clu">Group titles</button></div>
             </div>
             <div id="clusters" aria-live="polite"></div>
           </div>
@@ -406,15 +411,17 @@ Streaming ETL latency in real-time dashboards</textarea>
         <h3>X-SLR: A Hexagonal Architecture Framework for Reporting Systematic Literature Reviews</h3>
         <p class="venue"><em>Information</em>, MDPI. With Marco Esteban Aguirre, Carlos Antonio Ayala-Tipan, Diana Martinez-Mosquera, Lorena Recalde and Gabriela Suntaxi.</p>
         <p class="sum">Applies ports-and-adapters architecture, a software design pattern, to the way literature reviews are documented: a stable core with six functional ports, so any tool can plug in. In a retrospective check of a published review, two coders agreed 88.0% of the time (Cohen's κ = 0.82), and the Documentation Coverage score was 0.48.</p>
-        <div class="links"><a href="https://doi.org/10.3390/info17101043">Read the paper (DOI 10.3390/info17101043)</a><button class="toggle" aria-expanded="false" aria-controls="d-kappa">Compute inter-rater agreement</button></div>
+        <div class="links"><a href="https://doi.org/10.3390/info17101043">Read the paper (DOI 10.3390/info17101043)</a><button type="button" class="toggle" aria-expanded="false" aria-controls="d-kappa">Compute inter-rater agreement</button></div>
         <div class="demo" id="d-kappa" hidden>
           <div class="kappa">
             <div>
               <table class="cm" aria-label="Agreement table: rows are coder A, columns are coder B">
-                <tr><th></th><th>B: yes</th><th>B: partly</th><th>B: no</th></tr>
-                <tr><th>A: yes</th><td class="diag"><input value="29" inputmode="numeric" aria-label="A yes, B yes"></td><td><input value="2" inputmode="numeric" aria-label="A yes, B partly"></td><td><input value="2" inputmode="numeric" aria-label="A yes, B no"></td></tr>
-                <tr><th>A: partly</th><td><input value="2" inputmode="numeric" aria-label="A partly, B yes"></td><td class="diag"><input value="30" inputmode="numeric" aria-label="A partly, B partly"></td><td><input value="2" inputmode="numeric" aria-label="A partly, B no"></td></tr>
-                <tr><th>A: no</th><td><input value="2" inputmode="numeric" aria-label="A no, B yes"></td><td><input value="2" inputmode="numeric" aria-label="A no, B partly"></td><td class="diag"><input value="29" inputmode="numeric" aria-label="A no, B no"></td></tr>
+                <thead><tr><td></td><th scope="col">B: yes</th><th scope="col">B: partly</th><th scope="col">B: no</th></tr></thead>
+                <tbody>
+                <tr><th scope="row">A: yes</th><td class="diag"><input type="text" value="29" inputmode="numeric" aria-label="A yes, B yes"></td><td><input type="text" value="2" inputmode="numeric" aria-label="A yes, B partly"></td><td><input type="text" value="2" inputmode="numeric" aria-label="A yes, B no"></td></tr>
+                <tr><th scope="row">A: partly</th><td><input type="text" value="2" inputmode="numeric" aria-label="A partly, B yes"></td><td class="diag"><input type="text" value="30" inputmode="numeric" aria-label="A partly, B partly"></td><td><input type="text" value="2" inputmode="numeric" aria-label="A partly, B no"></td></tr>
+                <tr><th scope="row">A: no</th><td><input type="text" value="2" inputmode="numeric" aria-label="A no, B yes"></td><td><input type="text" value="2" inputmode="numeric" aria-label="A no, B partly"></td><td class="diag"><input type="text" value="29" inputmode="numeric" aria-label="A no, B no"></td></tr>
+                </tbody>
               </table>
             </div>
             <div>
@@ -502,14 +509,14 @@ Streaming ETL latency in real-time dashboards</textarea>
         <p><b>Master's in Computer Science</b>, Escuela Politécnica Nacional, Quito, 2026</p>
         <p><b>B.S. in Computer and Information Systems Engineering</b>, Escuela Politécnica Nacional, Quito</p>
         <p><b>Diploma in Data Science</b> (160 hours), Center for Continuing Education, EPN</p>
-        <p style="color:var(--muted)">Spanish (native), English (professional working proficiency).</p>
+        <p class="muted">Spanish (native), English (professional working proficiency).</p>
       </div>
     </div>
   </section>
 
   <footer id="contact">
     <h2>Let's talk about your backend or your data.</h2>
-    <p class="sec-intro" style="margin-bottom:24px">Based in Yukon, near Oklahoma City, and authorized to work in the United States. Open to full-time roles, contract work and adjunct teaching.</p>
+    <p class="sec-intro contact-intro">Based in Yukon, near Oklahoma City, and authorized to work in the United States. Open to full-time roles, contract work and adjunct teaching.</p>
     <div class="contact">
       <span>luis.andradec14@gmail.com</span>
       <a href="https://www.linkedin.com/in/luis-andrade-5549901b6">LinkedIn</a>
