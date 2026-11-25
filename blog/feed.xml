@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Luis Andrade: Writing</title>
+    <link>https://andr3slelouch.github.io/blog/</link>
+    <atom:link href="https://andr3slelouch.github.io/blog/feed.xml" rel="self" type="application/rss+xml"/>
+    <description>Explainers of my papers and notes on backend and data engineering.</description>
+    <language>en</language>
+    <!-- Newest first. -->
+    <item>
+      <title>How PolyFuseQL routes SQL across five databases</title>
+      <link>https://andr3slelouch.github.io/blog/polyfuseql-routing/</link>
+      <guid>https://andr3slelouch.github.io/blog/polyfuseql-routing/</guid>
+      <pubDate>Wed, 25 Nov 2026 12:00:00 GMT</pubDate>
+      <description>One SQL interface over PostgreSQL, Redis, Neo4j, MongoDB and Cassandra, and the routing decision that keeps simple queries fast.</description>
+    </item>
+  </channel>
+</rss>

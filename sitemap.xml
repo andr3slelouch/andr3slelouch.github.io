@@ -4,5 +4,13 @@
     <loc>https://andr3slelouch.github.io/</loc>
     <lastmod>2026-11-25</lastmod>
   </url>
-  <!-- Add /blog/<post>/ and /es/ pages here as they are published. -->
+  <url>
+    <loc>https://andr3slelouch.github.io/blog/</loc>
+    <lastmod>2026-11-25</lastmod>
+  </url>
+  <url>
+    <loc>https://andr3slelouch.github.io/blog/polyfuseql-routing/</loc>
+    <lastmod>2026-11-25</lastmod>
+  </url>
+  <!-- Add new /blog/<post>/ and /es/ pages here as they are published. -->
 </urlset>

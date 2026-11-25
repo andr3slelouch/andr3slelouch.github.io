@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How PolyFuseQL routes SQL across five databases · Luis Andrade</title>
+<meta name="description" content="One SQL interface over PostgreSQL, Redis, Neo4j, MongoDB and Cassandra, and the routing decision that keeps simple queries fast while Spark handles the heavy ones.">
+<meta name="author" content="Luis Andrés Andrade Cabrera">
+<link rel="canonical" href="https://andr3slelouch.github.io/blog/polyfuseql-routing/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Luis Andrade">
+<meta property="og:title" content="How PolyFuseQL routes SQL across five databases">
+<meta property="og:description" content="One SQL interface over five databases, and the routing decision that keeps simple queries fast.">
+<meta property="og:url" content="https://andr3slelouch.github.io/blog/polyfuseql-routing/">
+<meta property="og:image" content="https://andr3slelouch.github.io/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="article:published_time" content="2026-11-25">
+<meta property="article:author" content="https://andr3slelouch.github.io/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How PolyFuseQL routes SQL across five databases">
+<meta name="twitter:description" content="One SQL interface over five databases, and the routing decision that keeps simple queries fast.">
+<meta name="twitter:image" content="https://andr3slelouch.github.io/og-image.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "How PolyFuseQL routes SQL across five databases",
+  "datePublished": "2026-11-25",
+  "author": {"@type": "Person", "name": "Luis Andrés Andrade Cabrera", "url": "https://andr3slelouch.github.io/"},
+  "image": "https://andr3slelouch.github.io/og-image.png",
+  "mainEntityOfPage": "https://andr3slelouch.github.io/blog/polyfuseql-routing/",
+  "citation": {"@type": "ScholarlyArticle", "url": "https://doi.org/10.3390/app16178512"}
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,750;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/site.css">
+<link rel="stylesheet" href="/assets/css/home.css">
+<link rel="alternate" type="application/rss+xml" title="Luis Andrade: Writing" href="/blog/feed.xml">
+</head>
+<body class="a-lake">
+<div class="wrap">
+  <nav class="top" aria-label="Main">
+    <a class="mark" href="/"><img src="/favicon.svg" alt="" width="26" height="26">Luis Andrade</a>
+    <ul>
+      <li><a href="/#research">Research</a></li>
+      <li><a href="/#projects">Projects</a></li>
+      <li><a href="/blog/" aria-current="page">Writing</a></li>
+      <li class="hide-sm"><a href="/#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <article class="post">
+    <p class="meta"><span class="tag">Research explainer</span><time datetime="2026-11-25">November 25, 2026</time><span>5 min read</span></p>
+    <h1>How PolyFuseQL routes SQL across five databases</h1>
+    <p class="standfirst">Most applications today keep data in more than one kind of database. PolyFuseQL lets you query all of them with plain SQL, and decides for each query whether it can go straight to the database or needs a heavier engine.</p>
+
+    <h2>The problem: one app, five query languages</h2>
+    <p>A typical modern backend might keep orders in PostgreSQL, sessions in Redis, a social graph in Neo4j, a product catalog in MongoDB and event data in Cassandra. Each store is the right tool for its job, but each speaks its own language: SQL, Redis commands, Cypher, MongoDB queries, CQL. Engineers end up writing custom code for every database just to fetch routine data.</p>
+    <p>Big-data engines such as Apache Spark already offer one SQL dialect over many sources. The catch is that they send <em>every</em> request through a heavy processing engine. That is fine for a big analytical report, but it is far too slow for the everyday lookups an application makes thousands of times a minute.</p>
+
+    <h2>The idea: route each query to the cheapest path</h2>
+    <p>PolyFuseQL is a routing layer that sits between the application and the five databases. The developer writes standard SQL. For each query, PolyFuseQL evaluates what it asks for and picks an execution path:</p>
+    <ul>
+      <li><b>Simple requests</b> are translated into the native language of the one database involved and sent there directly, so they keep their native speed.</li>
+      <li><b>Complex analytical queries</b>, such as joins across stores or heavy aggregations, are routed to Apache Spark, which can read from all the sources and run the work in one plan.</li>
+    </ul>
+    <p>Internally, the per-database behavior follows the Strategy design pattern: each database gets its own strategy behind a common interface, so the router can choose how to execute a query without the rest of the system caring which store it touches.</p>
+
+    <h2>Try it</h2>
+    <p>The router below is a simplified version of that decision. Pick a query or edit it. A query that touches one store and has no join or aggregation is pushed down; anything that spans stores or is analytical goes to Spark.</p>
+    <figure>
+      <div class="router" data-router data-start="0" aria-labelledby="router-title">
+        <h2 id="router-title">How PolyFuseQL routes a query</h2>
+        <p class="hint">Reference tables as <code>engine.table</code>.</p>
+        <div class="presets" role="group" aria-label="Example queries">
+          <button type="button" class="chip" data-q="SELECT name, email FROM postgres.customers WHERE id = 42;">Lookup by id</button>
+          <button type="button" class="chip" data-q="SELECT value FROM redis.sessions WHERE key = 'user:42';">Cache read</button>
+          <button type="button" class="chip" data-q="SELECT c.country, COUNT(*) AS orders
+FROM postgres.customers c
+JOIN mongodb.orders o ON o.customer_id = c.id
+GROUP BY c.country;">Cross-store join</button>
+          <button type="button" class="chip" data-q="SELECT p.name, COUNT(f.friend) AS friends
+FROM neo4j.people p JOIN cassandra.events e ON e.person = p.id
+GROUP BY p.name ORDER BY friends DESC;">Graph + events</button>
+        </div>
+        <label for="sql" class="visually-hidden">SQL query</label>
+        <textarea id="sql" class="sql" spellcheck="false"></textarea>
+        <svg class="plan" viewBox="0 0 520 230" role="img" aria-label="Diagram of the query being routed">
+          <g class="hub"><rect x="190" y="8" width="140" height="40" rx="8"/><text x="260" y="33" text-anchor="middle" font-size="14" font-weight="600">PolyFuseQL</text></g>
+          <g class="spark"><rect x="190" y="88" width="140" height="36" rx="8"/><text x="260" y="111" text-anchor="middle" font-size="13.5">Spark federation</text></g>
+          <path class="wire w-spark" d="M260 48 V88"/>
+          <g class="engines"></g>
+        </svg>
+        <div class="verdict" aria-live="polite"></div>
+      </div>
+      <figcaption>A simplified illustration of the routing rule. The paper describes the full evaluation the router performs.</figcaption>
+    </figure>
+
+    <h2>What the evaluation showed</h2>
+    <p>We measured PolyFuseQL across different workloads. Three results stand out:</p>
+    <ul>
+      <li><b>Simple queries stay fast.</b> The routing layer adds almost no delay, so they keep sub-millisecond response times.</li>
+      <li><b>NoSQL stores gain joins.</b> Complex operations such as eight-table joins become possible on databases that have no native relational support.</li>
+      <li><b>Scaling has a known limit.</b> A fixed processing delay during the initial data translation limits how far it scales on more hardware, but it scales reliably for medium-sized analytical tasks.</li>
+    </ul>
+    <blockquote>The goal is a single, easy SQL interface to many databases that doesn't give up the speed of the native engines.</blockquote>
+
+    <h2>Read more</h2>
+    <p>The full design, the routing rules and the benchmark results are in the open-access paper: <a href="https://doi.org/10.3390/app16178512">PolyFuseQL: A Unified Middleware for Polyglot Persistence Using the Strategy Design Pattern and Apache Spark Federation</a>, <em>Applied Sciences</em> (2026), with Diana Martinez-Mosquera and Iván Carrera.</p>
+
+    <div class="share">
+      <span>Share:</span>
+      <a class="btn btn-s" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fandr3slelouch.github.io%2Fblog%2Fpolyfuseql-routing%2F">LinkedIn</a>
+      <button type="button" class="btn btn-s" data-copy>Copy link</button>
+    </div>
+  </article>
+
+  <div class="mini-foot"><a href="/blog/">← All posts</a><span>Luis Andrés Andrade Cabrera · <a href="/">Home</a></span></div>
+</div>
+<script src="/assets/js/router.js"></script>
+<script src="/assets/js/post.js"></script>
+</body>
+</html>
