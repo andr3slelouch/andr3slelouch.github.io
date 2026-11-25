@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <style>
+    rect{fill:#1C2A33} text{fill:#EEF1F0} .dot{fill:#B8901C}
+    @media (prefers-color-scheme:dark){rect{fill:#E3EAE7} text{fill:#121D22} .dot{fill:#B8901C}}
+  </style>
+  <rect width="64" height="64" rx="14"/>
+  <text x="31" y="43" text-anchor="middle" font-family="Hanken Grotesk,system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="30" font-weight="700" letter-spacing="-1">LA</text>
+  <circle class="dot" cx="51" cy="41" r="3.5"/>
+</svg>
