@@ -1,0 +1,24 @@
+# Link checker config for lychee (https://lychee.cli.rs). Used by .github/workflows/check.yml.
+
+# Check fragments like #research against the page's ids.
+include_fragments = "full"
+max_retries = 3
+timeout = 20
+accept = ["200..=299", "429"]
+
+exclude = [
+  # LinkedIn answers every bot with HTTP 999.
+  '^https://(www\.)?linkedin\.com/',
+  # MDPI returns 403 to bots; these DOIs are verified by the doi.org handle API step instead.
+  '^https://doi\.org/10\.3390/',
+  # Own domain: before the first deploy these 404. Local files are checked via --root-dir.
+  '^https://andr3slelouch\.github\.io',
+  # Font CDN preconnect hints are hosts, not pages.
+  '^https://fonts\.(googleapis|gstatic)\.com/?$',
+  # Example domain used in the README's custom-domain note.
+  'luisandrade\.dev',
+  # Local preview URL in the README.
+  '^http://localhost',
+  # TODO: remove this line once resume.pdf is committed at the repo root.
+  'resume\.pdf$',
+]
