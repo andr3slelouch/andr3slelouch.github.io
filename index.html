@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luis Andrés Andrade Cabrera, backend and data systems engineer</title>
+<meta name="description" content="Software engineer and researcher in polyglot persistence, federated queries and AI-assisted literature review. Based in Oklahoma City, authorized to work in the US.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,750;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --mist:#EEF1F0; --paper:#F8FAF9; --ink:#1C2A33; --muted:#5B6B70; --line:#C9D3D0;
+  --paramo:#2F6F5E; --paramo-soft:#DCEAE4; --gold:#B8901C; --gold-soft:#F3E9C8;
+  --radius-s:6px; --radius-l:14px;
+  --f:"Hanken Grotesk",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root{ --mist:#121D22; --paper:#18262C; --ink:#E3EAE7; --muted:#9AAAA8; --line:#2C3D43;
+    --paramo:#6FBFA5; --paramo-soft:#1E3A33; --gold:#E0BC52; --gold-soft:#3A3219; }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--mist);color:var(--ink);font:400 17px/1.6 var(--f);-webkit-font-smoothing:antialiased}
+a{color:var(--paramo);text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 28px}
+nav.top{display:flex;justify-content:space-between;align-items:center;padding:22px 0}
+nav.top .mark{font-weight:750;letter-spacing:-.02em;text-decoration:none;color:var(--ink)}
+nav.top ul{display:flex;gap:22px;list-style:none;margin:0;padding:0;font-size:15px}
+nav.top ul a{color:var(--muted);text-decoration:none}
+nav.top ul a:hover{color:var(--ink)}
+@media (max-width:720px){nav.top ul{display:none}}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1fr 1.05fr;gap:56px;align-items:center;padding:48px 0 72px}
+@media (max-width:920px){.hero{grid-template-columns:1fr;gap:36px;padding-top:24px}}
+h1{font-size:clamp(40px,6vw,68px);line-height:1.02;letter-spacing:-.035em;font-weight:750;margin:0 0 22px}
+.lede{font-size:20px;line-height:1.5;color:var(--muted);max-width:34ch;margin:0 0 26px}
+.status{display:inline-flex;gap:10px;align-items:center;background:var(--paramo-soft);color:var(--ink);padding:8px 14px;border-radius:999px;font-size:15px;margin-bottom:28px}
+.status i{flex-shrink:0;width:9px;height:9px;border-radius:50%;background:var(--paramo);box-shadow:0 0 0 4px color-mix(in srgb,var(--paramo) 25%,transparent)}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-block;font:600 16px var(--f);padding:12px 20px;border-radius:var(--radius-s);text-decoration:none;border:1.5px solid var(--ink);color:var(--ink);background:transparent;cursor:pointer}
+.btn.primary{background:var(--ink);color:var(--mist)}
+.btn:hover{transform:translateY(-1px)}
+
+/* router (the one memorable element) */
+.router{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius-l);padding:22px;box-shadow:0 30px 60px -40px rgba(28,42,51,.45)}
+.router h2{font-size:17px;margin:0 0 4px;letter-spacing:-.01em}
+.router p.hint{margin:0 0 14px;color:var(--muted);font-size:14.5px}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.chip{font:500 13.5px var(--f);padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+textarea.sql{width:100%;min-height:92px;resize:vertical;font:400 14px/1.5 var(--mono);color:var(--ink);background:var(--mist);border:1px solid var(--line);border-radius:var(--radius-s);padding:12px}
+svg.plan{width:100%;height:auto;display:block;margin-top:14px}
+svg.plan text{font-family:var(--f);fill:var(--ink)}
+svg.plan .node rect{fill:var(--mist);stroke:var(--line);stroke-width:1.5;transition:fill .35s,stroke .35s}
+svg.plan .node.on rect{fill:var(--gold-soft);stroke:var(--gold)}
+svg.plan .wire{stroke:var(--line);stroke-width:2;fill:none;transition:stroke .35s}
+svg.plan .wire.on{stroke:var(--gold);stroke-width:3;stroke-dasharray:7 6;animation:flow 1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-26}}
+svg.plan .hub rect{fill:var(--ink)} svg.plan .hub text{fill:var(--paper)}
+svg.plan .spark rect{fill:var(--mist);stroke:var(--line);stroke-width:1.5;transition:fill .35s,stroke .35s}
+svg.plan .spark.on rect{fill:var(--paramo-soft);stroke:var(--paramo)}
+.verdict{margin-top:12px;font-size:15px;min-height:48px}
+.verdict b{color:var(--paramo)}
+
+/* sections */
+section{padding:72px 0;border-top:1px solid var(--line)}
+h2.sec{font-size:clamp(28px,3.4vw,38px);letter-spacing:-.025em;line-height:1.1;margin:0 0 12px;font-weight:750}
+.sec-intro{color:var(--muted);max-width:62ch;margin:0 0 40px;font-size:18px}
+.two{display:grid;grid-template-columns:240px 1fr;gap:40px}
+@media (max-width:820px){.two{grid-template-columns:1fr;gap:12px}}
+
+/* papers */
+.paper{display:grid;grid-template-columns:96px 1fr;gap:28px;padding:30px 0;border-bottom:1px solid var(--line)}
+.paper:last-child{border-bottom:0}
+@media (max-width:640px){.paper{grid-template-columns:1fr;gap:6px}}
+.paper .yr{font-weight:600;color:var(--muted);font-size:15px;padding-top:4px}
+.paper h3{font-size:22px;line-height:1.25;letter-spacing:-.015em;margin:0 0 6px;max-width:44ch}
+.paper .venue{color:var(--muted);font-size:15px;margin:0 0 12px}
+.paper .venue em{font-style:italic;color:var(--ink)}
+.paper p.sum{margin:0 0 14px;max-width:66ch}
+.paper .links{display:flex;gap:18px;flex-wrap:wrap;font-size:15px;align-items:center}
+.toggle{font:600 15px var(--f);background:none;border:0;padding:0;color:var(--paramo);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.demo{margin-top:20px;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius-l);padding:22px}
+.demo[hidden]{display:none}
+.demo .note{font-size:13.5px;color:var(--muted);margin:14px 0 0}
+
+/* funnel */
+.funnel{display:grid;gap:10px}
+.fbar{display:grid;grid-template-columns:150px 1fr 64px;gap:14px;align-items:center;font-size:15px}
+.fbar .track{height:26px;background:var(--mist);border-radius:4px;overflow:hidden}
+.fbar .fill{display:block;height:100%;width:0;background:var(--paramo);border-radius:4px;transition:width 1.1s cubic-bezier(.2,.7,.2,1)}
+.fbar .fill.gold{background:var(--gold)}
+.fbar b{text-align:right;font-variant-numeric:tabular-nums}
+@media (max-width:560px){.fbar{grid-template-columns:1fr 56px}.fbar .lab{grid-column:1/-1}}
+
+/* store picker */
+.picker{display:grid;grid-template-columns:1fr 1.3fr;gap:20px}
+@media (max-width:640px){.picker{grid-template-columns:1fr}}
+.picker .opts{display:grid;gap:8px}
+.opt{text-align:left;font:500 15px var(--f);padding:11px 14px;border:1px solid var(--line);border-radius:var(--radius-s);background:transparent;color:var(--ink);cursor:pointer}
+.opt[aria-pressed="true"]{border-color:var(--paramo);background:var(--paramo-soft)}
+.answer h4{margin:0 0 4px;font-size:20px}
+.answer p{margin:0 0 10px}
+.answer code{font:13.5px/1.5 var(--mono);display:block;background:var(--mist);padding:12px;border-radius:var(--radius-s);white-space:pre-wrap}
+
+/* clustering */
+.clu-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media (max-width:700px){.clu-grid{grid-template-columns:1fr}}
+.clu-grid textarea{width:100%;min-height:220px;font:13.5px/1.55 var(--mono);background:var(--mist);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius-s);padding:12px}
+.cluster{border-left:4px solid var(--paramo);padding:4px 0 4px 12px;margin-bottom:14px}
+.cluster:nth-child(2){border-color:var(--gold)} .cluster:nth-child(3){border-color:var(--muted)} .cluster:nth-child(4){border-color:var(--ink)}
+.cluster h5{margin:0 0 4px;font-size:15px}
+.cluster ul{margin:0;padding-left:18px;font-size:14.5px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:15px}
+input[type=range]{accent-color:var(--paramo)}
+
+/* kappa */
+.kappa{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:start}
+@media (max-width:640px){.kappa{grid-template-columns:1fr}}
+table.cm{border-collapse:collapse;font-size:14px}
+table.cm th{font-weight:600;color:var(--muted);padding:6px 8px;text-align:center}
+table.cm input{width:56px;font:500 15px var(--mono);text-align:center;padding:6px;border:1px solid var(--line);border-radius:4px;background:var(--mist);color:var(--ink)}
+table.cm td{padding:3px}
+table.cm td.diag input{background:var(--paramo-soft);border-color:var(--paramo)}
+.kout{display:grid;grid-template-columns:repeat(3,auto);gap:4px 26px;justify-content:start}
+.kout dt{font-size:14px;color:var(--muted)} .kout dd{margin:0;font-size:30px;font-weight:750;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.hex{width:100%;max-width:340px;height:auto}
+.hex text{font-family:var(--f);fill:var(--ink)}
+
+/* experience */
+.job{display:grid;grid-template-columns:180px 1fr;gap:28px;padding:22px 0;border-bottom:1px solid var(--line)}
+.job:last-child{border-bottom:0}
+@media (max-width:640px){.job{grid-template-columns:1fr;gap:2px}}
+.job .when{color:var(--muted);font-size:15px;font-variant-numeric:tabular-nums}
+.job h3{margin:0;font-size:19px}
+.job .org{color:var(--muted);margin:0 0 8px}
+.job ul{margin:0;padding-left:20px;max-width:68ch}
+.job li{margin-bottom:4px}
+
+/* projects / skills */
+.projects{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}
+@media (max-width:760px){.projects{grid-template-columns:1fr}}
+.proj{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius-l);padding:26px}
+.proj h3{margin:0 0 8px;font-size:21px;letter-spacing:-.015em}
+.proj p{margin:0 0 12px}
+.stack{display:flex;gap:6px;flex-wrap:wrap;list-style:none;padding:0;margin:0 0 14px}
+.stack li{font-size:13.5px;padding:3px 9px;border-radius:999px;background:var(--mist);border:1px solid var(--line)}
+.skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:28px}
+.skills h3{font-size:16px;margin:0 0 8px}
+.skills p{margin:0;color:var(--muted);font-size:15.5px}
+.edu p{margin:0 0 14px}
+
+footer{padding:64px 0 80px;border-top:1px solid var(--line)}
+footer h2{font-size:clamp(30px,4vw,44px);letter-spacing:-.03em;margin:0 0 14px;line-height:1.05}
+footer .contact{display:flex;gap:28px;flex-wrap:wrap;font-size:17px}
+footer small{display:block;margin-top:40px;color:var(--muted);font-size:13.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="top" aria-label="Main">
+    <a class="mark" href="#top">Luis Andrade</a>
+    <ul>
+      <li><a href="#research">Research</a></li>
+      <li><a href="#experience">Experience</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <header class="hero" id="top">
+    <div>
+      <div class="status"><i aria-hidden="true"></i>Open to backend, data and AI engineering roles in Oklahoma City or remote</div>
+      <h1>Luis Andrés Andrade Cabrera</h1>
+      <p class="lede">I build backends that talk to many databases at once, and I publish research on how to do it well.</p>
+      <div class="cta">
+        <a class="btn primary" href="#research">See the research</a>
+        <a class="btn" href="#contact">Get in touch</a>
+      </div>
+    </div>
+
+    <div class="router" aria-labelledby="router-title">
+      <h2 id="router-title">How PolyFuseQL routes a query</h2>
+      <p class="hint">Pick a query or write your own. Simple single-store queries go straight to the native database; cross-store or analytical queries go to Apache Spark.</p>
+      <div class="presets" role="group" aria-label="Example queries">
+        <button class="chip" data-q="SELECT name, email FROM postgres.customers WHERE id = 42;">Lookup by id</button>
+        <button class="chip" data-q="SELECT value FROM redis.sessions WHERE key = 'user:42';">Cache read</button>
+        <button class="chip" data-q="SELECT c.country, COUNT(*) AS orders
+FROM postgres.customers c
+JOIN mongodb.orders o ON o.customer_id = c.id
+GROUP BY c.country;">Cross-store join</button>
+        <button class="chip" data-q="SELECT p.name, COUNT(f.friend) AS friends
+FROM neo4j.people p JOIN cassandra.events e ON e.person = p.id
+GROUP BY p.name ORDER BY friends DESC;">Graph + events</button>
+      </div>
+      <label for="sql" class="visually-hidden" style="position:absolute;left:-9999px">SQL query</label>
+      <textarea id="sql" class="sql" spellcheck="false"></textarea>
+      <svg class="plan" viewBox="0 0 520 230" role="img" aria-label="Diagram of the query being routed">
+        <g class="hub"><rect x="190" y="8" width="140" height="40" rx="8"/><text x="260" y="33" text-anchor="middle" font-size="14" font-weight="600">PolyFuseQL</text></g>
+        <g class="spark" id="n-spark"><rect x="190" y="88" width="140" height="36" rx="8"/><text x="260" y="111" text-anchor="middle" font-size="13.5">Spark federation</text></g>
+        <path class="wire" id="w-spark" d="M260 48 V88"/>
+        <g id="engines"></g>
+      </svg>
+      <div class="verdict" id="verdict" aria-live="polite"></div>
+    </div>
+  </header>
+
+  <section id="research" aria-labelledby="research-h">
+    <h2 class="sec" id="research-h">Research</h2>
+    <p class="sec-intro">Five peer-reviewed publications from my work at the ADA Lab, Escuela Politécnica Nacional, on polyglot persistence, OLAP over NoSQL, and tools that make systematic literature reviews faster and more reproducible. Each one has a small demo you can try.</p>
+
+    <!-- PolyFuseQL -->
+    <article class="paper">
+      <div class="yr">2026</div>
+      <div>
+        <h3>PolyFuseQL: A Unified Middleware for Polyglot Persistence Using the Strategy Design Pattern and Apache Spark Federation</h3>
+        <p class="venue"><em>Applied Sciences</em>, MDPI. With Diana Martinez-Mosquera and Iván Carrera.</p>
+        <p class="sum">Middleware that lets a developer write standard SQL against PostgreSQL, Redis, Neo4j, MongoDB and Cassandra. Simple queries are pushed down to the native engine; complex analytical queries are routed to Apache Spark. Simple queries pay almost no extra latency. The router at the top of this page shows the idea.</p>
+        <div class="links"><a href="https://doi.org/10.3390/app16178512">Read the paper (DOI 10.3390/app16178512)</a><a href="#top">Try the router</a></div>
+      </div>
+    </article>
+
+    <!-- Polyglot chapter -->
+    <article class="paper">
+      <div class="yr">2025</div>
+      <div>
+        <h3>Polyglot Persistence in Heterogeneous NoSQL Database Systems with Python</h3>
+        <p class="venue">Book chapter, Springer. With Diana Martinez-Mosquera, Rosa Navarrete and Lorena Recalde.</p>
+        <p class="sum">How to combine several NoSQL stores in one Python application, each used for what it does best. The demo below asks what kind of data you have and shows which store fits and why.</p>
+        <div class="links"><a href="https://doi.org/10.1007/978-3-031-98287-3_28">Read the chapter</a><button class="toggle" aria-expanded="false" aria-controls="d-poly">Try the store picker</button></div>
+        <div class="demo" id="d-poly" hidden>
+          <div class="picker">
+            <div class="opts" role="group" aria-label="Workload">
+              <button class="opt" data-k="session">User sessions and rate limits</button>
+              <button class="opt" data-k="graph">Who knows whom, recommendations</button>
+              <button class="opt" data-k="doc">Product catalog with varying fields</button>
+              <button class="opt" data-k="ts">High-volume event or sensor writes</button>
+              <button class="opt" data-k="tx">Payments and orders</button>
+            </div>
+            <div class="answer" id="poly-answer" aria-live="polite"><p>Choose a workload to see the store that fits it.</p></div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- OLAP mapping -->
+    <article class="paper">
+      <div class="yr">2024</div>
+      <div>
+        <h3>Integrating OLAP with NoSQL Databases in Big Data Environments: Systematic Mapping</h3>
+        <p class="venue"><em>Big Data and Cognitive Computing</em>, MDPI. With Diana Martinez-Mosquera, Rosa Navarrete, Sergio Luján-Mora and Lorena Recalde.</p>
+        <p class="sum">A systematic mapping of how analytical (OLAP) workloads are built on NoSQL stores: which database types are used, how cubes are modeled, and whether processing is batch or real time.</p>
+        <div class="links"><a href="https://doi.org/10.3390/bdcc8060064">Read the paper (DOI 10.3390/bdcc8060064)</a><button class="toggle" aria-expanded="false" aria-controls="d-olap">See how 1,646 studies became 25</button></div>
+        <div class="demo" id="d-olap" hidden>
+          <div class="funnel">
+            <div class="fbar"><span class="lab">Studies identified</span><span class="track"><span class="fill" data-w="100"></span></span><b>1,646</b></div>
+            <div class="fbar"><span class="lab">Included after review</span><span class="track"><span class="fill" data-w="1.34"></span></span><b>22</b></div>
+            <div class="fbar"><span class="lab">Added by snowballing</span><span class="track"><span class="fill gold" data-w="0.18"></span></span><b>+3</b></div>
+            <div class="fbar"><span class="lab">Final primary studies</span><span class="track"><span class="fill" data-w="1.52"></span></span><b>25</b></div>
+          </div>
+          <p class="note">Bar widths are to scale: 25 of 1,646 is about 1.5%. That narrowing is why tooling for reviews (the next two papers) matters.</p>
+        </div>
+      </div>
+    </article>
+
+    <!-- Lit review with AI -->
+    <article class="paper">
+      <div class="yr">2025</div>
+      <div>
+        <h3>Literature Reviews with AI: Leveraging Research Rabbit and BERT-Based Models for Efficient Retrieval and Topic Clustering</h3>
+        <p class="venue">Book chapter, Springer. With Carlos Antonio Ayala-Tipan, Gabriela Suntaxi and Lorena Recalde.</p>
+        <p class="sum">Uses Research Rabbit to expand the set of candidate papers and BERT-based models to group them by topic, so reviewers read clusters instead of a flat list.</p>
+        <div class="links"><a href="https://doi.org/10.1007/978-3-031-98290-3_28">Read the chapter</a><button class="toggle" aria-expanded="false" aria-controls="d-clu">Cluster some titles</button></div>
+        <div class="demo" id="d-clu" hidden>
+          <div class="clu-grid">
+            <div>
+              <label for="titles" style="font-weight:600;font-size:15px">Paper titles, one per line</label>
+              <textarea id="titles" spellcheck="false">OLAP cube materialization on NoSQL document stores
+Graph databases for fraud detection in payment networks
+Real-time streaming analytics with Spark and Kafka
+Columnar NoSQL stores for OLAP analytical queries
+Knowledge graph construction from scientific abstracts
+BERT embeddings for topic clustering of scientific papers
+Fine-tuning BERT for systematic review screening
+Kafka streaming pipelines for real-time IoT data
+Graph query optimization for recommendation networks
+Large language models for systematic review screening
+MongoDB aggregation for OLAP data cubes
+Streaming ETL latency in real-time dashboards</textarea>
+              <div class="row"><label for="k">Groups: <b id="kval">4</b></label><input id="k" type="range" min="2" max="5" value="4"><button class="btn" id="run-clu" style="padding:8px 14px;font-size:15px">Group titles</button></div>
+            </div>
+            <div id="clusters" aria-live="polite"></div>
+          </div>
+          <p class="note">This in-browser demo uses TF-IDF and k-means so it runs instantly without a model download. The chapter uses BERT-based embeddings, which also group titles that share meaning but not words.</p>
+        </div>
+      </div>
+    </article>
+
+    <!-- X-SLR -->
+    <article class="paper">
+      <div class="yr">2026</div>
+      <div>
+        <h3>X-SLR: A Hexagonal Architecture Framework for Reporting Systematic Literature Reviews</h3>
+        <p class="venue"><em>Information</em>, MDPI. With Marco Esteban Aguirre, Carlos Antonio Ayala-Tipan, Diana Martinez-Mosquera, Lorena Recalde and Gabriela Suntaxi.</p>
+        <p class="sum">Applies ports-and-adapters architecture, a software design pattern, to the way literature reviews are documented: a stable core with six functional ports, so any tool can plug in. In a retrospective check of a published review, two coders agreed 88.0% of the time (Cohen's κ = 0.82), and the Documentation Coverage score was 0.48.</p>
+        <div class="links"><a href="https://doi.org/10.3390/info17101043">Read the paper (DOI 10.3390/info17101043)</a><button class="toggle" aria-expanded="false" aria-controls="d-kappa">Compute inter-rater agreement</button></div>
+        <div class="demo" id="d-kappa" hidden>
+          <div class="kappa">
+            <div>
+              <table class="cm" aria-label="Agreement table: rows are coder A, columns are coder B">
+                <tr><th></th><th>B: yes</th><th>B: partly</th><th>B: no</th></tr>
+                <tr><th>A: yes</th><td class="diag"><input value="29" inputmode="numeric" aria-label="A yes, B yes"></td><td><input value="2" inputmode="numeric" aria-label="A yes, B partly"></td><td><input value="2" inputmode="numeric" aria-label="A yes, B no"></td></tr>
+                <tr><th>A: partly</th><td><input value="2" inputmode="numeric" aria-label="A partly, B yes"></td><td class="diag"><input value="30" inputmode="numeric" aria-label="A partly, B partly"></td><td><input value="2" inputmode="numeric" aria-label="A partly, B no"></td></tr>
+                <tr><th>A: no</th><td><input value="2" inputmode="numeric" aria-label="A no, B yes"></td><td><input value="2" inputmode="numeric" aria-label="A no, B partly"></td><td class="diag"><input value="29" inputmode="numeric" aria-label="A no, B no"></td></tr>
+              </table>
+            </div>
+            <div>
+              <dl class="kout" aria-live="polite">
+                <dt>Observed agreement</dt><dt>Chance agreement</dt><dt>Cohen's κ</dt>
+                <dd id="po">–</dd><dd id="pe">–</dd><dd id="kap">–</dd>
+              </dl>
+              <p class="note">Edit the counts. The starting table is a made-up example that lands on the same headline figures the paper reports (88% agreement, κ ≈ 0.82). κ corrects raw agreement for the agreement two coders would reach by chance.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section id="experience" aria-labelledby="exp-h">
+    <h2 class="sec" id="exp-h">Experience</h2>
+    <p class="sec-intro">Four years across consulting, research and enterprise Java, most of it on the server side.</p>
+
+    <div class="job">
+      <div class="when">Mar 2026 – Oct 2026</div>
+      <div><h3>Software Developer</h3><p class="org">Thoughtworks</p>
+        <ul>
+          <li>Built and maintained server-side logic and Backend-for-Frontend services in Java, Node.js and NestJS.</li>
+          <li>Owned database interactions across PostgreSQL, SQLite, Neo4j and Redis.</li>
+          <li>Worked test-first in an Agile team, shipping through Docker and CI/CD pipelines.</li>
+        </ul></div>
+    </div>
+    <div class="job">
+      <div class="when">Jan 2026 – Feb 2026</div>
+      <div><h3>Graduate Software Developer</h3><p class="org">Thoughtworks</p>
+        <ul><li>Intensive graduate program in engineering practice, distributed systems architecture and Agile delivery; prototyped new technical concepts with cross-functional teams.</li></ul></div>
+    </div>
+    <div class="job">
+      <div class="when">Nov 2023 – Feb 2025</div>
+      <div><h3>Research Technician</h3><p class="org">ADA Lab, Escuela Politécnica Nacional, Quito</p>
+        <ul>
+          <li>Led the prototype of PolyFuseQL, a federated query middleware on PySpark over Redis, Neo4j and MongoDB.</li>
+          <li>Built text-mining pipelines, trained language models and explored uses for AI agents in research workflows.</li>
+          <li>Designed OLAP data pipelines for large datasets. Co-authored five peer-reviewed publications.</li>
+        </ul></div>
+    </div>
+    <div class="job">
+      <div class="when">Sep 2022 – Sep 2023</div>
+      <div><h3>Junior Developer</h3><p class="org">Llacsaa</p>
+        <ul><li>Java Spring backend services with Apache Camel routes, deployed on WebLogic, with operational documentation.</li></ul></div>
+    </div>
+  </section>
+
+  <section id="projects" aria-labelledby="proj-h">
+    <h2 class="sec" id="proj-h">Projects</h2>
+    <p class="sec-intro">Things I build with AI agents, mostly to solve my own problems first.</p>
+    <div class="projects">
+      <article class="proj">
+        <h3>Company Research Agent</h3>
+        <p>A Streamlit app that finds companies hiring for a resume and researches them: a 0–100 fit score computed in code, open roles pulled from real job boards, 90-day news, and interview prep. It checks free sources first and uses Claude's web search only as a fallback, so a full deep-dive costs about four cents.</p>
+        <ul class="stack"><li>Python</li><li>Claude API</li><li>Streamlit</li><li>Greenhouse, Lever, Ashby APIs</li><li>GitHub Actions</li></ul>
+        <a href="https://github.com/andr3slelouch/my-company-research-agent">Source on GitHub</a>
+      </article>
+      <article class="proj">
+        <h3>Hourly job watcher</h3>
+        <p>A headless companion to the agent. Every hour it checks a watchlist of company job boards, filters by title and location, drops roles that require citizenship or clearance, has Claude score the new ones against my resume, and emails a digest. It remembers what it already sent.</p>
+        <ul class="stack"><li>Python</li><li>Claude Haiku</li><li>Replit Scheduled Deployments</li><li>SMTP</li><li>pytest</li></ul>
+        <a href="https://github.com/andr3slelouch/my-company-research-agent">Source on GitHub</a>
+      </article>
+    </div>
+  </section>
+
+  <section aria-labelledby="skills-h">
+    <div class="two">
+      <h2 class="sec" id="skills-h">Skills</h2>
+      <div class="skills">
+        <div><h3>Backend</h3><p>Java (Spring), Python (Flask), Node.js, NestJS, JavaScript, Bash. Backend-for-Frontend and distributed systems design.</p></div>
+        <div><h3>Data</h3><p>PostgreSQL, MySQL, SQLite, Neo4j, Redis, MongoDB, Cassandra. PySpark, Hive, ETL and OLAP pipelines.</p></div>
+        <div><h3>AI</h3><p>LLM applications and agents with the Claude and Gemini APIs, prompt engineering, scikit-learn, pandas, text mining.</p></div>
+        <div><h3>Practice</h3><p>Test-driven development, clean architecture, CI/CD, Docker, Agile and Lean delivery.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="edu-h">
+    <div class="two">
+      <h2 class="sec" id="edu-h">Education</h2>
+      <div class="edu">
+        <p><b>Master's in Computer Science</b>, Escuela Politécnica Nacional, Quito, 2026</p>
+        <p><b>B.S. in Computer and Information Systems Engineering</b>, Escuela Politécnica Nacional, Quito</p>
+        <p><b>Diploma in Data Science</b> (160 hours), Center for Continuing Education, EPN</p>
+        <p style="color:var(--muted)">Spanish (native), English (professional working proficiency).</p>
+      </div>
+    </div>
+  </section>
+
+  <footer id="contact">
+    <h2>Let's talk about your backend or your data.</h2>
+    <p class="sec-intro" style="margin-bottom:24px">Based in Yukon, near Oklahoma City, and authorized to work in the United States. Open to full-time roles, contract work and adjunct teaching.</p>
+    <div class="contact">
+      <span>luis.andradec14@gmail.com</span>
+      <a href="https://www.linkedin.com/in/luis-andrade-5549901b6">LinkedIn</a>
+      <a href="https://github.com/andr3slelouch">GitHub</a>
+      <a href="https://orcid.org/0009-0002-5080-9126">ORCID 0009-0002-5080-9126</a>
+    </div>
+    <small>Demos on this page are simplified illustrations of the published methods; the papers have the full designs and results.</small>
+  </footer>
+</div>
+
+<script>
+(function(){
+  /* ---------- PolyFuseQL router ---------- */
+  const engines=[["postgres","PostgreSQL"],["redis","Redis"],["neo4j","Neo4j"],["mongodb","MongoDB"],["cassandra","Cassandra"]];
+  const g=document.getElementById("engines"), ns="http://www.w3.org/2000/svg";
+  const W=520, bw=92, gap=(W-bw*5)/6;
+  engines.forEach(([id,label],i)=>{
+    const x=gap+i*(bw+gap), cx=x+bw/2;
+    const direct=document.createElementNS(ns,"path"); direct.setAttribute("class","wire"); direct.id="wd-"+id;
+    direct.setAttribute("d",`M260 48 C 260 70, ${cx} 140, ${cx} 178`); g.appendChild(direct);
+    const via=document.createElementNS(ns,"path"); via.setAttribute("class","wire"); via.id="ws-"+id;
+    via.setAttribute("d",`M260 124 C 260 150, ${cx} 150, ${cx} 178`); g.appendChild(via);
+    const n=document.createElementNS(ns,"g"); n.setAttribute("class","node"); n.id="n-"+id;
+    n.innerHTML=`<rect x="${x}" y="178" width="${bw}" height="40" rx="8"/><text x="${cx}" y="203" text-anchor="middle" font-size="13">${label}</text>`;
+    g.appendChild(n);
+  });
+  const ta=document.getElementById("sql"), verdict=document.getElementById("verdict");
+  const chips=[...document.querySelectorAll(".chip")];
+  function route(){
+    const q=ta.value.toLowerCase();
+    const used=engines.filter(([id])=>new RegExp("\\b"+id+"\\.").test(q)).map(([id])=>id);
+    const analytic=/\b(join|group\s+by|order\s+by|union|having|count\(|sum\(|avg\()/.test(q);
+    const spark=used.length>1||(analytic&&used.length>0);
+    document.querySelectorAll("svg.plan .wire,svg.plan .node,svg.plan .spark").forEach(e=>e.classList.remove("on"));
+    if(!used.length){verdict.innerHTML="Reference a table as <code>engine.table</code>, for example <code>postgres.customers</code> or <code>mongodb.orders</code>.";return;}
+    used.forEach(id=>{document.getElementById("n-"+id).classList.add("on");document.getElementById((spark?"ws-":"wd-")+id).classList.add("on");});
+    if(spark){document.getElementById("n-spark").classList.add("on");document.getElementById("w-spark").classList.add("on");
+      verdict.innerHTML=`<b>Routed to Spark federation.</b> ${used.length>1?"The query spans "+used.length+" stores":"The query is analytical"}, so Spark reads from each source and runs the ${analytic?"join or aggregation":"query"} in one plan.`;}
+    else verdict.innerHTML=`<b>Pushed down to ${engines.find(e=>e[0]===used[0])[1]}.</b> A simple single-store query runs natively, so the middleware adds almost no latency.`;
+  }
+  chips.forEach(c=>c.addEventListener("click",()=>{chips.forEach(x=>x.setAttribute("aria-pressed","false"));c.setAttribute("aria-pressed","true");ta.value=c.dataset.q;route();}));
+  ta.addEventListener("input",()=>{chips.forEach(x=>x.setAttribute("aria-pressed","false"));route();});
+  chips[2].click();
+
+  /* ---------- demo toggles ---------- */
+  document.querySelectorAll(".toggle").forEach(b=>b.addEventListener("click",()=>{
+    const d=document.getElementById(b.getAttribute("aria-controls")), open=d.hidden;
+    d.hidden=!open; b.setAttribute("aria-expanded",String(open));
+    if(open&&d.id==="d-olap") requestAnimationFrame(()=>d.querySelectorAll(".fill").forEach(f=>f.style.width=Math.max(+f.dataset.w,0.6)+"%"));
+    if(open&&d.id==="d-clu") cluster();
+    if(open&&d.id==="d-kappa") kappa();
+  }));
+
+  /* ---------- store picker ---------- */
+  const stores={
+    session:["Redis","In-memory key-value store. Reads and writes in well under a millisecond, with built-in expiry for sessions and counters.","SET session:42 '{...}' EX 3600\nINCR rate:42:minute"],
+    graph:["Neo4j","Graph database. Relationship hops are first-class, so 'friends of friends who bought X' is one short query instead of many joins.","MATCH (u:User {id:42})-[:KNOWS*2]->(f)-[:BOUGHT]->(p)\nRETURN p.name, count(*) ORDER BY count(*) DESC"],
+    doc:["MongoDB","Document store. Each product keeps its own shape, so a laptop and a T-shirt live in the same collection without empty columns.","db.products.find({ category: 'laptop', 'specs.ram_gb': { $gte: 16 } })"],
+    ts:["Cassandra","Wide-column store built for heavy, always-on writes spread across many nodes, partitioned by device and time.","SELECT * FROM readings\nWHERE device_id = 'okc-17' AND day = '2026-11-16';"],
+    tx:["PostgreSQL","Relational database with ACID transactions. Money moves need all-or-nothing guarantees and constraints.","BEGIN;\nUPDATE accounts SET balance = balance - 50 WHERE id = 1;\nUPDATE accounts SET balance = balance + 50 WHERE id = 2;\nCOMMIT;"]
+  };
+  const opts=[...document.querySelectorAll(".opt")], ans=document.getElementById("poly-answer");
+  opts.forEach(o=>o.addEventListener("click",()=>{opts.forEach(x=>x.setAttribute("aria-pressed","false"));o.setAttribute("aria-pressed","true");
+    const [n,why,code]=stores[o.dataset.k]; ans.innerHTML=`<h4>${n}</h4><p>${why}</p><code></code>`; ans.querySelector("code").textContent=code;}));
+
+  /* ---------- TF-IDF + k-means ---------- */
+  const stop=new Set("a an and the of for in on with to from by using based via at as is are be into over its their".split(" "));
+  const tok=s=>s.toLowerCase().replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(w=>w.length>2&&!stop.has(w)).map(w=>w.length>4?w.replace(/s$/,""):w);
+  function cluster(){
+    const titles=document.getElementById("titles").value.split("\n").map(s=>s.trim()).filter(Boolean);
+    const out=document.getElementById("clusters"); const k=Math.min(+document.getElementById("k").value,titles.length);
+    if(titles.length<2){out.innerHTML="<p>Add at least two titles, one per line.</p>";return;}
+    const docs=titles.map(tok), vocab=[...new Set(docs.flat())], df={};
+    vocab.forEach(w=>df[w]=docs.filter(d=>d.includes(w)).length);
+    const vecs=docs.map(d=>{const v=vocab.map(w=>{const tf=d.filter(x=>x===w).length;return tf?tf*Math.log(1+titles.length/df[w]):0;});
+      const n=Math.hypot(...v)||1;return v.map(x=>x/n);});
+    const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
+    function run(seed){
+      let cents=[vecs[seed]];
+      while(cents.length<k){let best=-1,bi=0;vecs.forEach((v,i)=>{const d=1-Math.max(...cents.map(c=>dot(v,c)));if(d>best){best=d;bi=i;}});cents.push(vecs[bi]);}
+      let asg=[];
+      for(let it=0;it<25;it++){
+        asg=vecs.map(v=>{let b=0,bs=-1;cents.forEach((c,j)=>{const s=dot(v,c);if(s>bs){bs=s;b=j;}});return b;});
+        cents=cents.map((c,j)=>{const m=vecs.filter((_,i)=>asg[i]===j);if(!m.length)return c;const s=vocab.map((_,t)=>m.reduce((a,v)=>a+v[t],0));const n=Math.hypot(...s)||1;return s.map(x=>x/n);});
+      }
+      const score=vecs.reduce((a,v,i)=>a+dot(v,cents[asg[i]]),0);
+      return {cents,asg,score};
+    }
+    // try every title as the first seed, keep the tightest grouping (deterministic)
+    let bestRun=null; vecs.forEach((_,i)=>{const r=run(i);if(!bestRun||r.score>bestRun.score)bestRun=r;});
+    const {cents,asg}=bestRun;
+    out.innerHTML="";
+    cents.forEach((c,j)=>{const members=titles.filter((_,i)=>asg[i]===j);if(!members.length)return;
+      const top=vocab.map((w,t)=>[w,c[t]]).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]).join(", ");
+      const el=document.createElement("div");el.className="cluster";
+      el.innerHTML=`<h5></h5><ul></ul>`;el.querySelector("h5").textContent="Topic: "+top;
+      members.forEach(m=>{const li=document.createElement("li");li.textContent=m;el.querySelector("ul").appendChild(li);});
+      out.appendChild(el);});
+  }
+  document.getElementById("run-clu").addEventListener("click",cluster);
+  document.getElementById("k").addEventListener("input",e=>{document.getElementById("kval").textContent=e.target.value;cluster();});
+
+  /* ---------- Cohen's kappa ---------- */
+  const cells=[...document.querySelectorAll("table.cm input")];
+  function kappa(){
+    const m=[0,1,2].map(r=>[0,1,2].map(c=>Math.max(0,parseFloat(cells[r*3+c].value)||0)));
+    const n=m.flat().reduce((a,b)=>a+b,0);
+    if(!n){["po","pe","kap"].forEach(id=>document.getElementById(id).textContent="–");return;}
+    const po=(m[0][0]+m[1][1]+m[2][2])/n;
+    const pe=[0,1,2].reduce((s,i)=>s+(m[i].reduce((a,b)=>a+b,0)*(m[0][i]+m[1][i]+m[2][i])),0)/(n*n);
+    const k=pe===1?1:(po-pe)/(1-pe);
+    document.getElementById("po").textContent=(po*100).toFixed(1)+"%";
+    document.getElementById("pe").textContent=(pe*100).toFixed(1)+"%";
+    document.getElementById("kap").textContent=k.toFixed(2);
+  }
+  cells.forEach(c=>c.addEventListener("input",kappa));
+})();
+</script>
+</body>
+</html>
