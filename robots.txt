@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://andr3slelouch.github.io/sitemap.xml
