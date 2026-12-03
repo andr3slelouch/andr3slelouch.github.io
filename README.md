@@ -7,9 +7,10 @@ Personal portfolio of **Luis Andrés Andrade Cabrera**, backend and data systems
 It's a static site with no build step and no dependencies other than Google Fonts. The home page has:
 
 - a hero with an interactive PolyFuseQL query router
-- **Research:** five papers, each with an in-browser demo
+- **Research:** six papers, each with an in-browser demo
 - **Projects:** five projects whose core logic runs in the browser (fit score, job filter, GNOME extension mock, ICS-to-Trello, wallpaper XML), plus a list of other repos
 - Experience, **Writing** (blog), **Photos**, Skills, Education and Contact
+- a printable **CV** page at `/cv/`
 
 It supports dark mode, works on mobile and respects reduced motion.
 
@@ -27,7 +28,7 @@ It supports dark mode, works on mobile and respects reduced motion.
 | `photos/` | Photo files (see `photos/README.md`) |
 | `blog/` | Blog: `index.html` (list), one folder per post, `feed.xml` (RSS), `TEMPLATE.html` |
 | `404.html` | "Not found" page |
-| `resume.pdf` | **Not committed yet.** The hero's "Download CV" button links to `/resume.pdf` |
+| `cv/index.html`, `assets/css/cv.css`, `assets/js/cv.js` | Printable CV. The hero's "View CV" button links here; its print styles produce a two-page Letter/A4 PDF via the browser's "Save as PDF". Keep it in sync with the home page when experience or publications change |
 | `favicon.svg`, `og-image.png` | Icon and 1200×630 link-preview image (`tools/og-image.html` is its source) |
 | `robots.txt`, `sitemap.xml` | Search engine hints |
 | `.nojekyll` | Tells GitHub Pages to serve files as-is |
@@ -67,7 +68,7 @@ Use a local server rather than opening the file directly, so that root-relative 
 Every push (and a weekly run) executes [`.github/workflows/check.yml`](.github/workflows/check.yml):
 
 1. **HTML validation** with [html-validate](https://html-validate.org), plus a check that every JSON-LD block is valid JSON.
-2. **Link check** with [lychee](https://github.com/lycheeverse/lychee) (`lychee.toml`). LinkedIn and MDPI block automated requests, so LinkedIn is skipped and DOIs are checked against the doi.org handle API (`scripts/check_dois.py`). `resume.pdf` is skipped until you add it; remove that line from `lychee.toml` when you do.
+2. **Link check** with [lychee](https://github.com/lycheeverse/lychee) (`lychee.toml`). LinkedIn and MDPI block automated requests, so LinkedIn is skipped and DOIs are checked against the doi.org handle API (`scripts/check_dois.py`). 
 
 To run them locally:
 

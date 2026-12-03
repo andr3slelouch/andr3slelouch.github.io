@@ -21,8 +21,6 @@ exclude = [
   'luisandrade\.dev',
   # Local preview URL in the README.
   '^http://localhost',
-  # TODO: remove this line once resume.pdf is committed at the repo root.
-  'resume\.pdf$',
 ]
 
 # The blog post template has placeholder links (TODO-slug, photo.jpg) by design.
