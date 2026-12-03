@@ -540,4 +540,135 @@
       lb.addEventListener("click", e => { if (e.target === lb) lb.close(); });
     }).catch(() => {});
   });
+
+  /* ---------------------------------------------------------------- ICEDEG: co-authorship network */
+  safe("coauth", () => {
+    const svg = $("#co-net"); if (!svg) return;
+    const NS = "http://www.w3.org/2000/svg", W = 420, H = 320;
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const ri = (a, b) => a + Math.floor(rnd() * (b - a + 1));
+
+    // Synthetic network: four ordinary research groups, one tight "unusual" group, a few bridges.
+    const sizes = [10, 9, 8, 7], N = sizes.reduce((a, b) => a + b, 0) + 5, groupOf = [], E = new Map();
+    sizes.forEach((sz, g) => { for (let i = 0; i < sz; i++) groupOf.push(g); });
+    for (let i = 0; i < 5; i++) groupOf.push(4);
+    const key = (a, b) => a < b ? a + "-" + b : b + "-" + a;
+    const add = (a, b, w) => { if (a !== b) E.set(key(a, b), (E.get(key(a, b)) || 0) + w); };
+    for (let a = 0; a < N; a++) for (let b = a + 1; b < N; b++) {
+      const same = groupOf[a] === groupOf[b];
+      if (same && groupOf[a] === 4) add(a, b, ri(8, 12));
+      else if (same && rnd() < 0.42) add(a, b, rnd() < 0.75 ? ri(1, 2) : ri(3, 5));
+      else if (!same && rnd() < 0.025) add(a, b, 1);
+    }
+    add(3, 12, 2); add(14, 22, 2); add(24, 31, 1); add(0, 28, 1); add(9, 35, 1);
+    const allEdges = [...E].map(([k, w]) => { const [a, b] = k.split("-").map(Number); return { a, b, w }; });
+    const sortedW = allEdges.map(e => e.w).sort((x, y) => x - y), medianW = sortedW[Math.floor(sortedW.length / 2)];
+
+    // Deterministic force layout, computed once.
+    const anchor = g => { const a = -Math.PI / 2 + g * 2 * Math.PI / 5; return { x: W / 2 + 120 * Math.cos(a), y: H / 2 + 105 * Math.sin(a) }; };
+    const P = groupOf.map(g => { const c = anchor(g); return { x: c.x + (rnd() - 0.5) * 60, y: c.y + (rnd() - 0.5) * 60 }; });
+    for (let it = 0; it < 400; it++) {
+      const F = P.map(() => ({ x: 0, y: 0 })), t = 1 - it / 400;
+      for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) {
+        const dx = P[i].x - P[j].x, dy = P[i].y - P[j].y, d2 = dx * dx + dy * dy + 0.01, f = 1400 / d2;
+        F[i].x += dx * f; F[i].y += dy * f; F[j].x -= dx * f; F[j].y -= dy * f;
+      }
+      allEdges.forEach(({ a, b, w }) => { const dx = P[b].x - P[a].x, dy = P[b].y - P[a].y, d = Math.hypot(dx, dy) || 1, f = (d - 38) * 0.03; F[a].x += dx / d * f; F[a].y += dy / d * f; F[b].x -= dx / d * f; F[b].y -= dy / d * f; });
+      P.forEach((p, i) => { const c = anchor(groupOf[i]); F[i].x += (c.x - p.x) * 0.04; F[i].y += (c.y - p.y) * 0.04; const m = Math.hypot(F[i].x, F[i].y) || 1, s = Math.min(m, 8 * t + 0.5); p.x += F[i].x / m * s; p.y += F[i].y / m * s; });
+    }
+    const xs = P.map(p => p.x), ys = P.map(p => p.y), mnx = Math.min(...xs), mxx = Math.max(...xs), mny = Math.min(...ys), mxy = Math.max(...ys);
+    P.forEach(p => { p.x = 18 + (p.x - mnx) / (mxx - mnx || 1) * (W - 36); p.y = 18 + (p.y - mny) / (mxy - mny || 1) * (H - 36); });
+
+    // Simplified Louvain: local moving, then greedy merging of whole communities while modularity rises.
+    function louvain(edges) {
+      const adj = Array.from({ length: N }, () => new Map()), k = new Array(N).fill(0); let m2 = 0;
+      edges.forEach(({ a, b, w }) => { adj[a].set(b, w); adj[b].set(a, w); k[a] += w; k[b] += w; m2 += 2 * w; });
+      const com = [...Array(N).keys()], tot = k.slice();
+      if (!m2) return { com, q: 0 };
+      for (let moved = true, pass = 0; moved && pass < 20; pass++) {
+        moved = false;
+        for (let i = 0; i < N; i++) {
+          if (!k[i]) continue;
+          const links = new Map(); adj[i].forEach((w, j) => links.set(com[j], (links.get(com[j]) || 0) + w));
+          const own = com[i]; tot[own] -= k[i];
+          let best = own, gain = (links.get(own) || 0) - tot[own] * k[i] / m2;
+          links.forEach((w, c) => { const g = w - tot[c] * k[i] / m2; if (g > gain + 1e-9) { gain = g; best = c; } });
+          com[i] = best; tot[best] += k[i]; if (best !== own) moved = true;
+        }
+      }
+      for (;;) {
+        const between = new Map(); let best = null, bestGain = 1e-9;
+        edges.forEach(({ a, b, w }) => { const x = com[a], y = com[b]; if (x !== y) { const kk = x < y ? x + "-" + y : y + "-" + x; between.set(kk, (between.get(kk) || 0) + w); } });
+        between.forEach((w, kk) => { const [x, y] = kk.split("-").map(Number), g = 2 * (w / m2 - tot[x] * tot[y] / (m2 * m2)); if (g > bestGain) { bestGain = g; best = [x, y]; } });
+        if (!best) break;
+        const [x, y] = best; for (let i = 0; i < N; i++) if (com[i] === y) com[i] = x; tot[x] += tot[y]; tot[y] = 0;
+      }
+      let q = 0; const inW = {}, dg = {};
+      edges.forEach(({ a, b, w }) => { if (com[a] === com[b]) inW[com[a]] = (inW[com[a]] || 0) + 2 * w; });
+      for (let i = 0; i < N; i++) dg[com[i]] = (dg[com[i]] || 0) + k[i];
+      Object.keys(dg).forEach(c => { q += (inW[c] || 0) / m2 - Math.pow(dg[c] / m2, 2); });
+      return { com, q };
+    }
+
+    const gE = document.createElementNS(NS, "g"), gN = document.createElementNS(NS, "g"); svg.append(gE, gN);
+    const lineEls = allEdges.map(e => { const l = document.createElementNS(NS, "line"); l.setAttribute("x1", P[e.a].x.toFixed(1)); l.setAttribute("y1", P[e.a].y.toFixed(1)); l.setAttribute("x2", P[e.b].x.toFixed(1)); l.setAttribute("y2", P[e.b].y.toFixed(1)); l.setAttribute("stroke-width", (0.8 + Math.sqrt(e.w) * 0.9).toFixed(2)); gE.appendChild(l); return l; });
+    const name = i => "Author " + String(i + 1).padStart(2, "0");
+    let state = { detect: false, flag: false, min: 1, view: null, focus: -1 };
+    const dots = P.map((p, i) => {
+      const c = document.createElementNS(NS, "circle");
+      c.setAttribute("cx", p.x.toFixed(1)); c.setAttribute("cy", p.y.toFixed(1)); c.setAttribute("tabindex", "0"); c.setAttribute("role", "button");
+      const show = () => { state.focus = i; paint(); };
+      c.addEventListener("mouseenter", show); c.addEventListener("focus", show); c.addEventListener("click", show);
+      gN.appendChild(c); return c;
+    });
+    svg.addEventListener("mouseleave", () => { state.focus = -1; paint(); });
+
+    function compute() {
+      const edges = allEdges.filter(e => e.w >= state.min), deg = new Array(N).fill(0), wdeg = new Array(N).fill(0);
+      edges.forEach(({ a, b, w }) => { deg[a]++; deg[b]++; wdeg[a] += w; wdeg[b] += w; });
+      const active = deg.filter(d => d > 0).length, { com, q } = louvain(edges);
+      const groups = {}; com.forEach((c, i) => { if (deg[i]) (groups[c] = groups[c] || []).push(i); });
+      const order = Object.values(groups).sort((x, y) => y.length - x.length || x[0] - y[0]), idx = {};
+      order.forEach((g, n) => g.forEach(i => idx[i] = n));
+      const flagged = new Set();
+      order.forEach(g => {
+        if (g.length < 3) return; const inside = edges.filter(e => g.includes(e.a) && g.includes(e.b));
+        const dens = 2 * inside.length / (g.length * (g.length - 1)), meanW = inside.reduce((s, e) => s + e.w, 0) / (inside.length || 1);
+        if (dens >= 0.9 && meanW >= 3 * medianW) g.forEach(i => flagged.add(i));
+      });
+      state.view = { edges, deg, wdeg, active, q, idx, nCom: order.filter(g => g.length > 1).length, flagged };
+    }
+    function paint() {
+      const v = state.view, f = state.focus;
+      lineEls.forEach((l, n) => {
+        const e = allEdges[n], on = e.w >= state.min, lit = f < 0 || e.a === f || e.b === f;
+        l.style.opacity = on ? (lit ? 1 : 0.15) : 0;
+        l.classList.toggle("hot", state.flag && v.flagged.has(e.a) && v.flagged.has(e.b));
+      });
+      dots.forEach((c, i) => {
+        const iso = !v.deg[i], col = iso ? "var(--line)" : state.detect ? `var(${PALETTE[v.idx[i] % PALETTE.length]})` : "var(--muted)";
+        c.style.fill = col; c.setAttribute("r", (iso ? 3.5 : 4 + Math.sqrt(v.wdeg[i]) * 0.9).toFixed(1));
+        c.classList.toggle("flagged", state.flag && v.flagged.has(i));
+        c.style.opacity = f < 0 || f === i || v.edges.some(e => (e.a === f && e.b === i) || (e.b === f && e.a === i)) ? 1 : 0.3;
+        c.setAttribute("aria-label", `${name(i)}: ${v.deg[i]} co-authors, ${v.wdeg[i]} shared papers`);
+      });
+      $("#co-tip").textContent = f < 0 ? "Hover or tap an author to see their links."
+        : `${name(f)} · ${v.deg[f]} co-author${v.deg[f] === 1 ? "" : "s"} · ${v.wdeg[f]} shared papers` + (state.detect && v.deg[f] ? ` · community ${v.idx[f] + 1}` : "") + (state.flag && v.flagged.has(f) ? " · in a flagged group" : "");
+    }
+    function stats() {
+      const v = state.view, n = v.active;
+      $("#co-n").textContent = n; $("#co-m").textContent = v.edges.length;
+      $("#co-d").textContent = n > 1 ? (2 * v.edges.length / (n * (n - 1))).toFixed(3) : "–";
+      $("#co-c").textContent = state.detect ? v.nCom : "–"; $("#co-q").textContent = state.detect ? v.q.toFixed(2) : "–";
+      const X = $("#co-explain");
+      if (state.flag) X.textContent = v.flagged.size ? `${v.flagged.size} authors form a group where almost everyone published with everyone, about ${Math.round(v.edges.filter(e => v.flagged.has(e.a) && v.flagged.has(e.b)).reduce((s, e) => s + e.w, 0) / Math.max(1, v.edges.filter(e => v.flagged.has(e.a) && v.flagged.has(e.b)).length) / medianW)}× as often as the typical pair (median ${medianW} shared paper${medianW === 1 ? "" : "s"}).` : "No group passes the flag at this threshold.";
+      else if (state.detect) X.textContent = `Modularity above about 0.3 usually means real group structure. Raise the threshold to keep only strong links and watch the network break apart.`;
+      else X.textContent = "Thicker lines mean more papers written together. Density is the share of possible links that exist; modularity says how cleanly the network splits into groups.";
+    }
+    const update = () => { compute(); paint(); stats(); };
+    const toggle = (btn, k) => btn.addEventListener("click", () => { state[k] = !state[k]; if (k === "flag" && state.flag) state.detect = true; $("#co-detect").setAttribute("aria-pressed", String(state.detect)); $("#co-flag").setAttribute("aria-pressed", String(state.flag)); update(); });
+    toggle($("#co-detect"), "detect"); toggle($("#co-flag"), "flag");
+    $("#co-min").addEventListener("input", e => { state.min = +e.target.value; $("#co-minval").textContent = state.min; update(); });
+    update();
+  });
 })();

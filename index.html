@@ -13,7 +13,7 @@
 <meta property="og:type" content="profile">
 <meta property="og:site_name" content="Luis Andrade">
 <meta property="og:title" content="Luis Andrés Andrade Cabrera, backend and data systems engineer">
-<meta property="og:description" content="I build backends that talk to many databases at once, and I publish research on how to do it well. Five peer-reviewed papers, each with an interactive demo.">
+<meta property="og:description" content="I build backends that talk to many databases at once, and I publish research on how to do it well. Six peer-reviewed papers, each with an interactive demo.">
 <meta property="og:url" content="https://andr3slelouch.github.io/">
 <meta property="og:image" content="https://andr3slelouch.github.io/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -97,6 +97,18 @@
       "author": [{"@id": "https://andr3slelouch.github.io/#person"}, {"@type": "Person", "name": "Carlos Antonio Ayala-Tipan"}, {"@type": "Person", "name": "Gabriela Suntaxi"}, {"@type": "Person", "name": "Lorena Recalde"}],
       "identifier": {"@type": "PropertyValue", "propertyID": "DOI", "value": "10.1007/978-3-031-98290-3_28"},
       "url": "https://doi.org/10.1007/978-3-031-98290-3_28"
+    },
+    {
+      "@type": "ScholarlyArticle",
+      "headline": "A Graph-Based Analysis of Collaboration, Trends, and Ethical Dynamics: Perspectives on Ecuadorian Academic Research",
+      "datePublished": "2025-06-18",
+      "genre": "Conference paper",
+      "isPartOf": {"@type": "Book", "name": "2025 Eleventh International Conference on eDemocracy & eGovernment (ICEDEG)"},
+      "publisher": {"@type": "Organization", "name": "IEEE"},
+      "pagination": "206-213",
+      "author": [{"@id": "https://andr3slelouch.github.io/#person"}, {"@type": "Person", "name": "Marco Aguirre"}, {"@type": "Person", "name": "Carlos Ayala-Tipan"}, {"@type": "Person", "name": "Gabriela Suntaxi"}, {"@type": "Person", "name": "Diana Martinez-Mosquera"}, {"@type": "Person", "name": "Lorena Recalde"}],
+      "identifier": {"@type": "PropertyValue", "propertyID": "DOI", "value": "10.1109/ICEDEG65568.2025.11081533"},
+      "url": "https://doi.org/10.1109/ICEDEG65568.2025.11081533"
     }
   ]
 }
@@ -130,13 +142,12 @@
       <div class="cta">
         <a class="btn primary" href="#research">See the research</a>
         <a class="btn" href="#contact">Get in touch</a>
-        <!-- TODO: add resume.pdf at the repo root; this button 404s until then. -->
-        <a class="btn" href="/resume.pdf">Download CV</a>
+        <a class="btn" href="/cv/">View CV</a>
       </div>
       <ul class="facts">
-        <li><b>5</b>peer-reviewed<br>publications</li>
+        <li><b>6</b>peer-reviewed<br>publications</li>
         <li><b>14,700+</b>downloads of my<br>GNOME extension</li>
-        <li><b>10</b>interactive demos<br>on this page</li>
+        <li><b>11</b>interactive demos<br>on this page</li>
       </ul>
     </div>
 
@@ -169,7 +180,7 @@ GROUP BY p.name ORDER BY friends DESC;">Graph + events</button>
   <!-- ================================================================ RESEARCH -->
   <section id="research" class="a-lake" aria-labelledby="research-h">
     <h2 class="sec" id="research-h">Research</h2>
-    <p class="sec-intro">Five peer-reviewed publications from my work at the ADA Lab, Escuela Politécnica Nacional, on polyglot persistence, OLAP over NoSQL, and tools that make systematic literature reviews faster and more reproducible. Each one has a small demo you can try right here.</p>
+    <p class="sec-intro">Six peer-reviewed publications from my work at the ADA Lab, Escuela Politécnica Nacional, on polyglot persistence, OLAP over NoSQL, graph analysis of research collaboration, and tools that make systematic literature reviews faster and more reproducible. Each one has a small demo you can try right here.</p>
 
     <!-- PolyFuseQL -->
     <article class="paper a-lake">
@@ -392,6 +403,44 @@ Streaming ETL latency in real-time dashboards</textarea>
         </div>
       </div>
     </article>
+
+    <!-- ICEDEG: co-authorship graph -->
+    <article class="paper a-gold">
+      <div class="paper-head">
+        <div class="yr"><span class="tag">2025</span></div>
+        <div>
+          <h3>A Graph-Based Analysis of Collaboration, Trends, and Ethical Dynamics: Perspectives on Ecuadorian Academic Research</h3>
+          <p class="venue">IEEE ICEDEG 2025, conference paper. With Marco Aguirre, Carlos Ayala-Tipan, Gabriela Suntaxi, Diana Martinez-Mosquera and Lorena Recalde.</p>
+          <p class="sum">Models Ecuador's academic output from Scopus as a co-authorship graph. Node degree, edge weight, density, modularity and community detection show how researchers collaborate, and unusual collaboration patterns are flagged as possible signs of "publish or perish" behavior worth a closer look.</p>
+          <div class="links"><a href="https://doi.org/10.1109/ICEDEG65568.2025.11081533">Read the paper (DOI 10.1109/ICEDEG65568.2025.11081533)</a></div>
+        </div>
+      </div>
+      <div class="demo" id="d-coauth">
+        <div class="demo-bar"><span class="label">Demo · a co-authorship network</span></div>
+        <div class="split wide-r">
+          <div>
+            <svg class="net coauth" id="co-net" viewBox="0 0 420 320" role="img" aria-label="Co-authorship network: dots are authors, lines join authors who published together"></svg>
+            <p class="net-tip" id="co-tip" aria-live="polite">Hover or tap an author to see their links.</p>
+          </div>
+          <div>
+            <div class="steps" role="group" aria-label="Analysis steps">
+              <button type="button" class="btn btn-s accent" id="co-detect" aria-pressed="false">Detect communities</button>
+              <button type="button" class="btn btn-s accent" id="co-flag" aria-pressed="false">Flag unusual groups</button>
+            </div>
+            <div class="row"><label for="co-min">Min. shared papers per link: <b id="co-minval">1</b></label><input id="co-min" type="range" min="1" max="6" value="1" class="narrow"></div>
+            <dl class="co-stats" aria-live="polite">
+              <div><dt>Authors</dt><dd id="co-n">–</dd></div>
+              <div><dt>Links</dt><dd id="co-m">–</dd></div>
+              <div><dt>Density</dt><dd id="co-d">–</dd></div>
+              <div><dt>Communities</dt><dd id="co-c">–</dd></div>
+              <div><dt>Modularity</dt><dd id="co-q">–</dd></div>
+            </dl>
+            <p class="note m0" id="co-explain">Thicker lines mean more papers written together. Density is the share of possible links that exist; modularity says how cleanly the network splits into groups.</p>
+          </div>
+        </div>
+        <p class="note">The network is synthetic and generated in your browser, so there are no real authors here. Communities come from a simplified Louvain method. The flag marks groups that are almost fully connected and publish together far more often than the typical pair; in the paper, signals like this are a reason to look closer, not proof of misconduct.</p>
+      </div>
+    </article>
   </section>
 
   <!-- ================================================================ PROJECTS -->
@@ -591,7 +640,7 @@ Streaming ETL latency in real-time dashboards</textarea>
         <ul>
           <li>Led the prototype of PolyFuseQL, a federated query middleware on PySpark over Redis, Neo4j and MongoDB.</li>
           <li>Built text-mining pipelines, trained language models and explored uses for AI agents in research workflows.</li>
-          <li>Designed OLAP data pipelines for large datasets. Co-authored five peer-reviewed publications.</li>
+          <li>Designed OLAP data pipelines for large datasets. Co-authored six peer-reviewed publications.</li>
         </ul></div>
     </div>
     <div class="job a-clay">
@@ -655,6 +704,7 @@ Streaming ETL latency in real-time dashboards</textarea>
       <a href="https://www.linkedin.com/in/luis-andrade-5549901b6">LinkedIn</a>
       <a href="https://github.com/andr3slelouch">GitHub</a>
       <a href="https://orcid.org/0009-0002-5080-9126">ORCID 0009-0002-5080-9126</a>
+      <a href="/cv/">CV (printable)</a>
     </div>
     <small>Demos on this page are simplified illustrations of the published methods and of each project's core logic; the papers and repositories have the full designs and results.</small>
   </footer>
