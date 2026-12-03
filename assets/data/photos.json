@@ -1,1 +1,54 @@
-[]
+[
+  {
+    "src": "/photos/2026-thesis-title.jpg",
+    "alt": "Luis in a suit standing next to the title slide of his master's thesis, 'Middleware Unificado para la Persistencia Políglota de Bases de Datos NoSQL y SQL'",
+    "caption": "Defending my master's thesis: a unified middleware for polyglot persistence, the work behind PolyFuseQL",
+    "event": "Escuela Politécnica Nacional, Quito",
+    "date": "Aug 2026"
+  },
+  {
+    "src": "/photos/2026-thesis-conclusions.jpg",
+    "alt": "Luis gesturing while presenting the conclusions slide of his thesis defense",
+    "caption": "Walking the committee through the conclusions",
+    "event": "Escuela Politécnica Nacional, Quito",
+    "date": "Aug 2026"
+  },
+  {
+    "src": "/photos/2026-thesis-gown.jpg",
+    "alt": "Luis in graduation cap and gown in front of a screen",
+    "caption": "Master's in Computer Science, right after the defense",
+    "event": "Escuela Politécnica Nacional, Quito",
+    "date": "Aug 2026",
+    "pos": "50% 25%"
+  },
+  {
+    "src": "/photos/2026-twu-pune.jpg",
+    "alt": "New graduates walking into the Thoughtworks office under the company sign",
+    "caption": "First day at Thoughtworks University",
+    "event": "Thoughtworks, Pune, India",
+    "date": "Feb 2026"
+  },
+  {
+    "src": "/photos/2025-icedeg-talk.jpg",
+    "alt": "Luis at a lectern pointing at a projected co-authorship network diagram titled 'Small-world problem'",
+    "caption": "Presenting our graph analysis of research collaboration in Ecuador",
+    "event": "IEEE ICEDEG 2025, Bern, Switzerland",
+    "date": "Jun 2025"
+  },
+  {
+    "src": "/photos/2025-icedeg-banner.jpg",
+    "alt": "Luis wearing a conference badge next to the ICEDEG banner",
+    "caption": "At the International Conference on eDemocracy & eGovernment",
+    "event": "IEEE ICEDEG 2025, Bern, Switzerland",
+    "date": "Jun 2025",
+    "pos": "50% 30%"
+  },
+  {
+    "src": "/photos/2025-epn-class.jpg",
+    "alt": "Luis standing at the front of a computer lab, students at their screens",
+    "caption": "Sharing the ICEDEG experience with a class taught by one of my co-authors",
+    "event": "Escuela Politécnica Nacional, Quito",
+    "date": "Jul 2025",
+    "pos": "50% 30%"
+  }
+]

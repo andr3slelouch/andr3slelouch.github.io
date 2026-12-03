@@ -40,7 +40,7 @@ Five muted accents are defined in `assets/css/site.css`: `--paramo` (green), `--
 
 ## Add a photo
 
-1. Put the image in `photos/` (about 1600 px wide, under 400 KB).
+1. Put the image in `photos/` (about 1600 px wide, under 400 KB, metadata stripped; see [photos/README.md](photos/README.md) for the privacy rules).
 2. Add an entry to `assets/data/photos.json`:
    ```json
    [{ "src": "/photos/my-talk.jpg", "alt": "What the photo shows", "caption": "Short caption", "event": "Conference, City", "date": "Jul 2025" }]

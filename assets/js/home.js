@@ -527,7 +527,7 @@
       list.forEach(p => {
         const f = document.createElement("figure");
         f.innerHTML = `<button type="button"><img loading="lazy" alt=""></button><figcaption><span></span></figcaption>`;
-        const img = f.querySelector("img"); img.src = p.src; img.alt = p.alt || p.caption || "";
+        const img = f.querySelector("img"); img.src = p.src; img.alt = p.alt || p.caption || ""; if (p.pos) img.style.objectPosition = p.pos;
         f.querySelector("figcaption").prepend(document.createTextNode(p.caption || ""));
         f.querySelector("figcaption span").textContent = [p.event, p.date].filter(Boolean).join(" · ");
         f.querySelector("button").addEventListener("click", () => {

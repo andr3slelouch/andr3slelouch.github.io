@@ -1,0 +1,3 @@
+# Raw photo dumps and archives stay local; only the processed photos/*.jpg are published.
+photos/*/
+photos/*.zip
